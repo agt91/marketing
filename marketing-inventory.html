@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marketing Materials Inventory</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,wght@0,300;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1714;
+    --paper: #f5f0e8;
+    --cream: #ede7d6;
+    --rule: #c8bfaa;
+    --accent: #c84b2f;
+    --accent-soft: #f2e0db;
+    --green: #2d6a4f;
+    --green-soft: #d8ede4;
+    --amber: #b45309;
+    --amber-soft: #fef3c7;
+    --shadow: rgba(26,23,20,0.08);
+  }
+
+  body {
+    font-family: 'DM Mono', monospace;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 13px;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 18px 28px 16px;
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    border-bottom: 3px solid var(--accent);
+  }
+  .header h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 22px;
+    letter-spacing: -0.02em;
+    color: var(--paper);
+  }
+  .header .subtitle {
+    font-size: 11px;
+    color: #8a8278;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .header .total-badge {
+    margin-left: auto;
+    font-size: 11px;
+    color: #8a8278;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .header .total-badge span {
+    color: var(--paper);
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  /* CONTROLS */
+  .controls {
+    background: var(--cream);
+    border-bottom: 1px solid var(--rule);
+    padding: 12px 28px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 180px;
+    max-width: 300px;
+  }
+  .search-wrap svg {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0.4;
+    pointer-events: none;
+  }
+  input[type="text"], select {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    color: var(--ink);
+    padding: 7px 10px;
+    outline: none;
+    transition: border-color 0.15s;
+    border-radius: 2px;
+  }
+  input[type="text"]:focus, select:focus {
+    border-color: var(--ink);
+  }
+  .search-wrap input {
+    width: 100%;
+    padding-left: 32px;
+  }
+  select { cursor: pointer; }
+  .filter-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #8a8278;
+    white-space: nowrap;
+  }
+  .btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    padding: 7px 14px;
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+    cursor: pointer;
+    transition: all 0.15s;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--accent); border-color: var(--accent); }
+  .btn.secondary {
+    background: transparent;
+    color: var(--ink);
+    border-color: var(--rule);
+  }
+  .btn.secondary:hover { border-color: var(--ink); background: transparent; }
+
+  /* TABLE */
+  .table-wrap {
+    overflow-x: auto;
+    padding: 0 28px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+    min-width: 640px;
+  }
+  thead th {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #8a8278;
+    text-align: left;
+    padding: 8px 12px;
+    border-bottom: 2px solid var(--ink);
+    white-space: nowrap;
+    user-select: none;
+    cursor: pointer;
+    transition: color 0.12s;
+  }
+  thead th:hover { color: var(--ink); }
+  thead th.sorted { color: var(--ink); }
+  thead th .sort-icon { display: inline-block; margin-left: 4px; opacity: 0.3; }
+  thead th.sorted .sort-icon { opacity: 1; color: var(--accent); }
+  thead th:last-child { cursor: default; text-align: center; }
+
+  tbody tr {
+    border-bottom: 1px solid var(--cream);
+    transition: background 0.1s;
+  }
+  tbody tr:hover { background: var(--cream); }
+  tbody tr.low-stock { background: var(--amber-soft); }
+  tbody tr.low-stock:hover { background: #fde68a; }
+  tbody tr.out-of-stock { background: #fef2f2; }
+  tbody tr.out-of-stock:hover { background: #fee2e2; }
+
+  td {
+    padding: 11px 12px;
+    vertical-align: middle;
+  }
+  td.brand {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 14px;
+    font-weight: 300;
+    white-space: nowrap;
+  }
+  td.item-name { font-weight: 500; }
+  td.quantity {
+    font-size: 15px;
+    font-weight: 500;
+    text-align: right;
+    width: 90px;
+  }
+  td.quantity.zero { color: var(--accent); }
+  td.quantity.low { color: var(--amber); }
+  td.updated {
+    color: #8a8278;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  td.actions { text-align: center; width: 80px; }
+  .action-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    background: none;
+    border: 1px solid var(--rule);
+    color: var(--ink);
+    padding: 4px 8px;
+    cursor: pointer;
+    transition: all 0.12s;
+    border-radius: 2px;
+  }
+  .action-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+  .brand-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 2px;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    font-style: normal;
+  }
+
+  /* STATUS BAR */
+  .status-bar {
+    padding: 8px 28px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    gap: 20px;
+    font-size: 11px;
+    color: #8a8278;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .status-bar .dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+
+  /* MODAL OVERLAY */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(26,23,20,0.55);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    padding: 28px;
+    min-width: 340px;
+    max-width: 95vw;
+    position: relative;
+    animation: slideIn 0.18s ease;
+  }
+  @keyframes slideIn { from { transform: translateY(-12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .modal h2 {
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .modal .modal-subtitle { font-size: 11px; color: #8a8278; margin-bottom: 20px; }
+  .modal-close {
+    position: absolute; top: 14px; right: 14px;
+    background: none; border: none; font-size: 18px; cursor: pointer; color: #8a8278; line-height: 1;
+  }
+  .modal-close:hover { color: var(--ink); }
+  .field-group { margin-bottom: 14px; }
+  .field-group label { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: #8a8278; margin-bottom: 5px; }
+  .field-group input, .field-group select, .field-group textarea {
+    width: 100%;
+    font-family: 'DM Mono', monospace; font-size: 13px;
+    background: var(--paper); border: 1px solid var(--rule);
+    color: var(--ink); padding: 8px 10px; outline: none; transition: border-color 0.15s; border-radius: 2px;
+  }
+  .field-group input:focus, .field-group select:focus, .field-group textarea:focus { border-color: var(--ink); }
+  .field-group textarea { resize: vertical; min-height: 60px; }
+  .qty-row { display: flex; gap: 8px; align-items: center; }
+  .qty-row input { flex: 1; text-align: right; font-size: 18px; font-weight: 500; }
+  .adjust-btn {
+    width: 34px; height: 34px; border: 1px solid var(--rule); background: var(--cream);
+    font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Mono', monospace; border-radius: 2px; transition: all 0.1s;
+    flex-shrink: 0;
+  }
+  .adjust-btn:hover { border-color: var(--ink); background: var(--cream); }
+  .preset-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .preset-btn {
+    font-family: 'DM Mono', monospace; font-size: 11px; padding: 4px 10px;
+    border: 1px solid var(--rule); background: var(--cream); cursor: pointer;
+    border-radius: 2px; transition: all 0.1s; color: var(--ink);
+  }
+  .preset-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .modal-actions { display: flex; gap: 8px; margin-top: 20px; justify-content: flex-end; }
+  .current-qty-display {
+    background: var(--cream); border: 1px solid var(--rule); padding: 10px 14px;
+    margin-bottom: 14px; border-radius: 2px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .current-qty-display .label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: #8a8278; }
+  .current-qty-display .val { font-size: 20px; font-weight: 500; }
+  .reason-hint { font-size: 10px; color: #8a8278; margin-top: 4px; }
+  .tab-row { display: flex; gap: 0; margin-bottom: 20px; border-bottom: 1px solid var(--rule); }
+  .tab {
+    font-family: 'DM Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em;
+    padding: 8px 16px; cursor: pointer; border: none; background: none; color: #8a8278;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.12s;
+  }
+  .tab.active { color: var(--ink); border-bottom-color: var(--accent); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ADD ITEM MODAL */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center; padding: 48px 28px; color: #8a8278;
+  }
+  .empty-state .icon { font-size: 32px; margin-bottom: 12px; }
+  .empty-state p { font-size: 13px; }
+
+  /* LOG */
+  .log-entry {
+    padding: 8px 0; border-bottom: 1px solid var(--cream); font-size: 12px;
+    display: flex; justify-content: space-between; gap: 12px;
+  }
+  .log-entry:last-child { border-bottom: none; }
+  .log-entry .log-action { color: var(--ink); }
+  .log-entry .log-meta { color: #8a8278; font-size: 11px; white-space: nowrap; }
+  .log-delta.out { color: var(--accent); }
+  .log-delta.in { color: var(--green); }
+  .log-list { max-height: 200px; overflow-y: auto; }
+
+  /* BRAND COLORS */
+  .brand-color-0 { background: #e8f0fe; color: #1a56db; }
+  .brand-color-1 { background: #fce8ff; color: #8b2fc9; }
+  .brand-color-2 { background: #d8ede4; color: #2d6a4f; }
+  .brand-color-3 { background: #fef3c7; color: #b45309; }
+  .brand-color-4 { background: #ffe4e6; color: #be123c; }
+  .brand-color-5 { background: #e0f2fe; color: #0369a1; }
+
+  .no-wrap { white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div>
+    <h1>Materials Inventory</h1>
+    <div class="subtitle">Marketing &amp; Brand Assets</div>
+  </div>
+  <div class="total-badge" id="totalBadge">
+    <span id="totalItems">0</span> line items
+  </div>
+</div>
+
+<!-- CONTROLS -->
+<div class="controls">
+  <div class="search-wrap">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="searchInput" placeholder="Search items…" oninput="render()">
+  </div>
+  <span class="filter-label">Brand</span>
+  <select id="brandFilter" onchange="render()">
+    <option value="">All brands</option>
+  </select>
+  <span class="filter-label">Stock</span>
+  <select id="stockFilter" onchange="render()">
+    <option value="">All</option>
+    <option value="ok">In stock</option>
+    <option value="low">Low stock</option>
+    <option value="out">Out of stock</option>
+  </select>
+  <button class="btn secondary" onclick="openAdjustModal(null)">⇄ Adjust Qty</button>
+  <button class="btn" onclick="openAddModal()">+ Add Item</button>
+</div>
+
+<!-- TABLE -->
+<div class="table-wrap">
+  <table id="inventoryTable">
+    <thead>
+      <tr>
+        <th onclick="setSort('brand')">Brand <span class="sort-icon" id="sort-brand">↕</span></th>
+        <th onclick="setSort('name')">Item Name <span class="sort-icon" id="sort-name">↕</span></th>
+        <th onclick="setSort('quantity')" style="text-align:right">Qty <span class="sort-icon" id="sort-quantity">↕</span></th>
+        <th onclick="setSort('updated')">Last Updated <span class="sort-icon" id="sort-updated">↕</span></th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+  <div id="emptyState" class="empty-state" style="display:none">
+    <div class="icon">📦</div>
+    <p>No items match your filters.</p>
+  </div>
+</div>
+
+<div class="status-bar" id="statusBar"></div>
+
+<!-- ADJUST QUANTITY MODAL -->
+<div class="modal-overlay" id="adjustModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('adjustModal')">×</button>
+    <h2 id="adjustTitle">Adjust Quantity</h2>
+    <div class="modal-subtitle" id="adjustSubtitle">Update stock levels</div>
+
+    <div id="adjustItemSelect" class="field-group">
+      <label>Select Item</label>
+      <select id="adjustItemPicker" onchange="onPickerChange()">
+        <option value="">— choose an item —</option>
+      </select>
+    </div>
+
+    <div class="current-qty-display">
+      <div class="label">Current Stock</div>
+      <div class="val" id="currentQtyDisplay">—</div>
+    </div>
+
+    <div class="tab-row">
+      <button class="tab active" onclick="switchTab('take')" id="tab-take">Take Out</button>
+      <button class="tab" onclick="switchTab('add')" id="tab-add">Add Stock</button>
+      <button class="tab" onclick="switchTab('set')" id="tab-set">Set Exact</button>
+    </div>
+
+    <div class="tab-panel active" id="panel-take">
+      <div class="field-group">
+        <label>Quantity to Remove</label>
+        <div class="qty-row">
+          <button class="adjust-btn" onclick="nudge('takeQty', -1)">−</button>
+          <input type="number" id="takeQty" value="1" min="0" oninput="updatePreview()">
+          <button class="adjust-btn" onclick="nudge('takeQty', 1)">+</button>
+        </div>
+        <div class="preset-btns">
+          <span style="font-size:10px;color:#8a8278;align-self:center;margin-right:2px">Quick:</span>
+          <button class="preset-btn" onclick="setPreset('takeQty',5)">5</button>
+          <button class="preset-btn" onclick="setPreset('takeQty',10)">10</button>
+          <button class="preset-btn" onclick="setPreset('takeQty',25)">25</button>
+          <button class="preset-btn" onclick="setPreset('takeQty',50)">50</button>
+          <button class="preset-btn" onclick="setPreset('takeQty',100)">100</button>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Reason / Note <span style="font-style:italic;color:#aaa">(optional)</span></label>
+        <input type="text" id="takeReason" placeholder="e.g. SaaStr conference, trade show booth…">
+      </div>
+      <div class="reason-hint" id="takePreview"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-add">
+      <div class="field-group">
+        <label>Quantity to Add</label>
+        <div class="qty-row">
+          <button class="adjust-btn" onclick="nudge('addQty', -1)">−</button>
+          <input type="number" id="addQty" value="1" min="0">
+          <button class="adjust-btn" onclick="nudge('addQty', 1)">+</button>
+        </div>
+        <div class="preset-btns">
+          <span style="font-size:10px;color:#8a8278;align-self:center;margin-right:2px">Quick:</span>
+          <button class="preset-btn" onclick="setPreset('addQty',50)">50</button>
+          <button class="preset-btn" onclick="setPreset('addQty',100)">100</button>
+          <button class="preset-btn" onclick="setPreset('addQty',250)">250</button>
+          <button class="preset-btn" onclick="setPreset('addQty',500)">500</button>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Source / Note <span style="font-style:italic;color:#aaa">(optional)</span></label>
+        <input type="text" id="addReason" placeholder="e.g. Reorder from printer, new shipment…">
+      </div>
+    </div>
+
+    <div class="tab-panel" id="panel-set">
+      <div class="field-group">
+        <label>New Exact Quantity</label>
+        <div class="qty-row">
+          <button class="adjust-btn" onclick="nudge('setQty', -1)">−</button>
+          <input type="number" id="setQty" value="0" min="0">
+          <button class="adjust-btn" onclick="nudge('setQty', 1)">+</button>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Reason <span style="font-style:italic;color:#aaa">(optional)</span></label>
+        <input type="text" id="setReason" placeholder="e.g. Physical count correction…">
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn secondary" onclick="closeModal('adjustModal')">Cancel</button>
+      <button class="btn" onclick="applyAdjustment()">Apply</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD ITEM MODAL -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('addModal')">×</button>
+    <h2>Add New Item</h2>
+    <div class="modal-subtitle">Register a new marketing material</div>
+    <div class="two-col">
+      <div class="field-group">
+        <label>Brand *</label>
+        <input type="text" id="newBrand" placeholder="e.g. Acme Corp" list="brandSuggestions">
+        <datalist id="brandSuggestions"></datalist>
+      </div>
+      <div class="field-group">
+        <label>Item Name *</label>
+        <input type="text" id="newName" placeholder="e.g. Tote Bag – Navy">
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="field-group">
+        <label>Initial Quantity</label>
+        <input type="number" id="newQty" value="0" min="0">
+      </div>
+      <div class="field-group">
+        <label>Low Stock Alert At</label>
+        <input type="number" id="newThreshold" value="10" min="0">
+      </div>
+    </div>
+    <div class="field-group">
+      <label>Notes</label>
+      <textarea id="newNotes" placeholder="SKU, storage location, vendor info…"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn secondary" onclick="closeModal('addModal')">Cancel</button>
+      <button class="btn" onclick="addItem()">Add Item</button>
+    </div>
+  </div>
+</div>
+
+<!-- ROW DETAIL MODAL -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal" style="min-width:380px">
+    <button class="modal-close" onclick="closeModal('detailModal')">×</button>
+    <h2 id="detailTitle" style="margin-bottom:2px"></h2>
+    <div class="modal-subtitle" id="detailBrand"></div>
+    <div class="current-qty-display" style="margin-top:12px">
+      <div><div class="label">Current Stock</div><div class="val" id="detailQty"></div></div>
+      <div style="text-align:right"><div class="label">Threshold</div><div class="val" id="detailThreshold" style="font-size:14px;color:#8a8278"></div></div>
+    </div>
+    <div id="detailNotes" style="font-size:12px;color:#8a8278;margin-bottom:16px"></div>
+    <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:#8a8278;margin-bottom:8px">Activity Log</div>
+    <div class="log-list" id="detailLog"></div>
+    <div class="modal-actions">
+      <button class="btn secondary" onclick="deleteItem(); closeModal('detailModal')">Delete Item</button>
+      <button class="btn" onclick="closeModal('detailModal'); openAdjustModal(detailItemId)">Adjust Qty</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────
+const brandColors = ['brand-color-0','brand-color-1','brand-color-2','brand-color-3','brand-color-4','brand-color-5'];
+const brandColorMap = {};
+let brandColorIdx = 0;
+
+function getBrandColor(brand) {
+  if (!brandColorMap[brand]) {
+    brandColorMap[brand] = brandColors[brandColorIdx % brandColors.length];
+    brandColorIdx++;
+  }
+  return brandColorMap[brand];
+}
+
+function fmt(date) {
+  const d = new Date(date);
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+function fmtFull(date) {
+  const d = new Date(date);
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+
+let items = [
+  { id: 1, brand: 'Brand A', name: 'Tote Bag – Navy', quantity: 143, threshold: 20, notes: 'Stored in Room 201', updated: new Date('2025-03-01').getTime(), log: [{ date: new Date('2025-03-01').getTime(), delta: 200, reason: 'Initial stock', type: 'add' }] },
+  { id: 2, brand: 'Brand A', name: 'Branded Pen Set', quantity: 8, threshold: 25, notes: 'Box of 10 per pack', updated: new Date('2025-02-20').getTime(), log: [{ date: new Date('2025-02-20').getTime(), delta: -42, reason: 'Distributed at SaaStr', type: 'take' }] },
+  { id: 3, brand: 'Brand B', name: 'Retractable Banner', quantity: 6, threshold: 2, notes: '85" × 33", roll-up style', updated: new Date('2025-02-15').getTime(), log: [] },
+  { id: 4, brand: 'Brand B', name: 'Sticker Sheet – Logo', quantity: 0, threshold: 50, notes: 'Pack of 20 stickers', updated: new Date('2025-01-30').getTime(), log: [{ date: new Date('2025-01-30').getTime(), delta: -500, reason: 'Trade show giveaways', type: 'take' }] },
+  { id: 5, brand: 'Brand C', name: 'Branded Water Bottle', quantity: 55, threshold: 15, notes: '20oz, BPA-free', updated: new Date('2025-02-28').getTime(), log: [] },
+  { id: 6, brand: 'Brand C', name: 'Enamel Pin – Badge', quantity: 210, threshold: 30, notes: '1.25" hard enamel', updated: new Date('2025-02-10').getTime(), log: [] },
+];
+
+let nextId = 10;
+let sortKey = 'brand';
+let sortDir = 1;
+let activeTab = 'take';
+let adjustItemId = null;
+let detailItemId = null;
+
+// ── SORT & FILTER ─────────────────────────────────────────────────────────
+function setSort(key) {
+  if (sortKey === key) sortDir *= -1;
+  else { sortKey = key; sortDir = 1; }
+  render();
+}
+
+function getFiltered() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const brand = document.getElementById('brandFilter').value;
+  const stock = document.getElementById('stockFilter').value;
+
+  return items.filter(item => {
+    const matchQ = !q || item.name.toLowerCase().includes(q) || item.brand.toLowerCase().includes(q);
+    const matchB = !brand || item.brand === brand;
+    let matchS = true;
+    if (stock === 'ok') matchS = item.quantity > item.threshold;
+    if (stock === 'low') matchS = item.quantity > 0 && item.quantity <= item.threshold;
+    if (stock === 'out') matchS = item.quantity === 0;
+    return matchQ && matchB && matchS;
+  }).sort((a, b) => {
+    let va = a[sortKey], vb = b[sortKey];
+    if (typeof va === 'string') va = va.toLowerCase();
+    if (typeof vb === 'string') vb = vb.toLowerCase();
+    return va < vb ? -sortDir : va > vb ? sortDir : 0;
+  });
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────
+function render() {
+  updateBrandFilter();
+  updateBrandSuggestions();
+
+  const rows = getFiltered();
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+
+  // sort icons
+  ['brand','name','quantity','updated'].forEach(k => {
+    const el = document.getElementById('sort-' + k);
+    const th = el?.closest('th');
+    if (!el) return;
+    if (sortKey === k) {
+      el.textContent = sortDir === 1 ? '↑' : '↓';
+      th.classList.add('sorted');
+    } else {
+      el.textContent = '↕';
+      th.classList.remove('sorted');
+    }
+  });
+
+  if (rows.length === 0) {
+    document.getElementById('emptyState').style.display = 'block';
+  } else {
+    document.getElementById('emptyState').style.display = 'none';
+    rows.forEach(item => {
+      const tr = document.createElement('tr');
+      const isOut = item.quantity === 0;
+      const isLow = !isOut && item.quantity <= item.threshold;
+      if (isOut) tr.classList.add('out-of-stock');
+      else if (isLow) tr.classList.add('low-stock');
+
+      const qClass = isOut ? 'zero' : isLow ? 'low' : '';
+      const badge = getBrandColor(item.brand);
+
+      tr.innerHTML = `
+        <td class="brand"><span class="brand-pill ${badge}">${item.brand}</span></td>
+        <td class="item-name">${item.name}</td>
+        <td class="quantity ${qClass}">${item.quantity.toLocaleString()}</td>
+        <td class="updated no-wrap">${fmt(item.updated)}</td>
+        <td class="actions">
+          <button class="action-btn" onclick="openAdjustModal(${item.id})">Adjust</button>
+        </td>
+      `;
+      tr.style.cursor = 'pointer';
+      tr.addEventListener('click', e => {
+        if (e.target.tagName === 'BUTTON') return;
+        openDetailModal(item.id);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  // status bar
+  const total = items.reduce((s, i) => s + i.quantity, 0);
+  const low = items.filter(i => i.quantity > 0 && i.quantity <= i.threshold).length;
+  const out = items.filter(i => i.quantity === 0).length;
+  document.getElementById('statusBar').innerHTML = `
+    <span><span class="dot" style="background:#2d6a4f"></span>${rows.length} of ${items.length} items shown</span>
+    <span><span class="dot" style="background:#b45309"></span>${low} low stock</span>
+    <span><span class="dot" style="background:#c84b2f"></span>${out} out of stock</span>
+    <span style="margin-left:auto">Total units: <strong>${total.toLocaleString()}</strong></span>
+  `;
+  document.getElementById('totalItems').textContent = items.length;
+
+  // update adjust picker
+  const picker = document.getElementById('adjustItemPicker');
+  const currentVal = picker.value;
+  picker.innerHTML = '<option value="">— choose an item —</option>';
+  items.forEach(item => {
+    const opt = document.createElement('option');
+    opt.value = item.id;
+    opt.textContent = `${item.brand} · ${item.name} (${item.quantity})`;
+    picker.appendChild(opt);
+  });
+  if (currentVal) picker.value = currentVal;
+}
+
+function updateBrandFilter() {
+  const brands = [...new Set(items.map(i => i.brand))].sort();
+  const sel = document.getElementById('brandFilter');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">All brands</option>';
+  brands.forEach(b => {
+    const opt = document.createElement('option');
+    opt.value = b; opt.textContent = b;
+    sel.appendChild(opt);
+  });
+  sel.value = cur;
+}
+
+function updateBrandSuggestions() {
+  const brands = [...new Set(items.map(i => i.brand))].sort();
+  const dl = document.getElementById('brandSuggestions');
+  dl.innerHTML = '';
+  brands.forEach(b => {
+    const opt = document.createElement('option');
+    opt.value = b; dl.appendChild(opt);
+  });
+}
+
+// ── MODAL HELPERS ─────────────────────────────────────────────────────────
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+// ── ADJUST MODAL ──────────────────────────────────────────────────────────
+function openAdjustModal(itemId) {
+  adjustItemId = itemId;
+  const modal = document.getElementById('adjustModal');
+
+  if (itemId) {
+    const item = items.find(i => i.id === itemId);
+    document.getElementById('adjustTitle').textContent = 'Adjust Quantity';
+    document.getElementById('adjustSubtitle').textContent = `${item.brand} · ${item.name}`;
+    document.getElementById('adjustItemSelect').style.display = 'none';
+    document.getElementById('adjustItemPicker').value = '';
+    document.getElementById('currentQtyDisplay').textContent = item.quantity.toLocaleString();
+  } else {
+    document.getElementById('adjustTitle').textContent = 'Adjust Quantity';
+    document.getElementById('adjustSubtitle').textContent = 'Select an item to update';
+    document.getElementById('adjustItemSelect').style.display = 'block';
+    document.getElementById('currentQtyDisplay').textContent = '—';
+  }
+
+  switchTab('take');
+  document.getElementById('takeQty').value = 1;
+  document.getElementById('addQty').value = 1;
+  document.getElementById('setQty').value = adjustItemId ? (items.find(i=>i.id===adjustItemId)?.quantity ?? 0) : 0;
+  document.getElementById('takeReason').value = '';
+  document.getElementById('addReason').value = '';
+  document.getElementById('setReason').value = '';
+  updatePreview();
+  modal.classList.add('open');
+}
+
+function onPickerChange() {
+  const id = parseInt(document.getElementById('adjustItemPicker').value);
+  adjustItemId = id || null;
+  const item = id ? items.find(i => i.id === id) : null;
+  document.getElementById('currentQtyDisplay').textContent = item ? item.quantity.toLocaleString() : '—';
+  if (item) document.getElementById('setQty').value = item.quantity;
+  updatePreview();
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  ['take','add','set'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+    document.getElementById('panel-' + t).classList.toggle('active', t === tab);
+  });
+  updatePreview();
+}
+
+function nudge(id, delta) {
+  const el = document.getElementById(id);
+  el.value = Math.max(0, (parseInt(el.value) || 0) + delta);
+  updatePreview();
+}
+
+function setPreset(id, val) {
+  document.getElementById(id).value = val;
+  updatePreview();
+}
+
+function updatePreview() {
+  const item = adjustItemId ? items.find(i => i.id === adjustItemId) : null;
+  if (!item) { document.getElementById('takePreview').textContent = ''; return; }
+  const takeQty = parseInt(document.getElementById('takeQty').value) || 0;
+  const newQty = item.quantity - takeQty;
+  const preview = document.getElementById('takePreview');
+  if (activeTab === 'take') {
+    if (newQty < 0) preview.textContent = `⚠ Not enough stock (only ${item.quantity} available)`;
+    else preview.textContent = `After removal: ${newQty} remaining`;
+  } else {
+    preview.textContent = '';
+  }
+}
+
+function applyAdjustment() {
+  if (!adjustItemId) {
+    const pickedId = parseInt(document.getElementById('adjustItemPicker').value);
+    if (!pickedId) { alert('Please select an item.'); return; }
+    adjustItemId = pickedId;
+  }
+  const item = items.find(i => i.id === adjustItemId);
+  if (!item) return;
+
+  let delta = 0, reason = '', type = '';
+  if (activeTab === 'take') {
+    delta = -(parseInt(document.getElementById('takeQty').value) || 0);
+    reason = document.getElementById('takeReason').value || 'Taken out';
+    type = 'take';
+    if (item.quantity + delta < 0) { alert('Cannot remove more than current stock.'); return; }
+  } else if (activeTab === 'add') {
+    delta = parseInt(document.getElementById('addQty').value) || 0;
+    reason = document.getElementById('addReason').value || 'Stock added';
+    type = 'add';
+  } else {
+    const newVal = parseInt(document.getElementById('setQty').value) || 0;
+    delta = newVal - item.quantity;
+    reason = document.getElementById('setReason').value || 'Manual count';
+    type = delta >= 0 ? 'add' : 'take';
+  }
+
+  item.quantity += delta;
+  item.updated = Date.now();
+  item.log.unshift({ date: Date.now(), delta, reason, type });
+
+  closeModal('adjustModal');
+  adjustItemId = null;
+  render();
+}
+
+// ── ADD ITEM ──────────────────────────────────────────────────────────────
+function openAddModal() {
+  document.getElementById('newBrand').value = '';
+  document.getElementById('newName').value = '';
+  document.getElementById('newQty').value = 0;
+  document.getElementById('newThreshold').value = 10;
+  document.getElementById('newNotes').value = '';
+  document.getElementById('addModal').classList.add('open');
+}
+
+function addItem() {
+  const brand = document.getElementById('newBrand').value.trim();
+  const name = document.getElementById('newName').value.trim();
+  if (!brand || !name) { alert('Brand and Item Name are required.'); return; }
+  const qty = parseInt(document.getElementById('newQty').value) || 0;
+  const threshold = parseInt(document.getElementById('newThreshold').value) || 10;
+  const notes = document.getElementById('newNotes').value.trim();
+
+  items.push({ id: nextId++, brand, name, quantity: qty, threshold, notes, updated: Date.now(), log: [{ date: Date.now(), delta: qty, reason: 'Initial stock', type: 'add' }] });
+  closeModal('addModal');
+  render();
+}
+
+// ── DETAIL MODAL ──────────────────────────────────────────────────────────
+function openDetailModal(itemId) {
+  detailItemId = itemId;
+  const item = items.find(i => i.id === itemId);
+  document.getElementById('detailTitle').textContent = item.name;
+  document.getElementById('detailBrand').textContent = item.brand;
+  document.getElementById('detailQty').textContent = item.quantity.toLocaleString();
+  document.getElementById('detailThreshold').textContent = `Alert at ${item.threshold}`;
+  document.getElementById('detailNotes').textContent = item.notes || '';
+
+  const logEl = document.getElementById('detailLog');
+  if (item.log.length === 0) {
+    logEl.innerHTML = '<div style="color:#8a8278;font-size:12px;padding:8px 0">No activity recorded yet.</div>';
+  } else {
+    logEl.innerHTML = item.log.map(e => `
+      <div class="log-entry">
+        <div>
+          <span class="log-delta ${e.delta < 0 ? 'out' : 'in'}">${e.delta > 0 ? '+' : ''}${e.delta}</span>
+          <span class="log-action" style="margin-left:8px">${e.reason}</span>
+        </div>
+        <div class="log-meta">${fmtFull(e.date)}</div>
+      </div>`).join('');
+  }
+  document.getElementById('detailModal').classList.add('open');
+}
+
+function deleteItem() {
+  items = items.filter(i => i.id !== detailItemId);
+  detailItemId = null;
+  render();
+}
+
+// ── CLOSE ON OVERLAY CLICK ────────────────────────────────────────────────
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) overlay.classList.remove('open');
+  });
+});
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
